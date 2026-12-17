@@ -1,0 +1,4 @@
+# 欢乐斗地主识别 + 自动打（Windows，Python 3.10 以上；开发时用的是 3.12）
+torch          # CPU 版就够：pip install torch --index-url https://download.pytorch.org/whl/cpu
+numpy
+opencv-python

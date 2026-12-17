@@ -1,231 +1,66 @@
-# [ICML 2021] DouZero: Mastering DouDizhu with Self-Play Deep Reinforcement Learning
-<img width="500" src="https://raw.githubusercontent.com/kwai/DouZero/main/imgs/douzero_logo.jpg" alt="Logo" />
+# 欢乐斗地主 AI · 识别 + 出牌建议 + 自动打
 
-[![Building](https://github.com/kwai/DouZero/actions/workflows/python-package.yml/badge.svg)](https://github.com/kwai/DouZero/actions/workflows/python-package.yml)
-[![PyPI version](https://badge.fury.io/py/douzero.svg)](https://badge.fury.io/py/douzero)
-[![Downloads](https://pepy.tech/badge/douzero)](https://pepy.tech/project/douzero)
-[![Downloads](https://pepy.tech/badge/douzero/month)](https://pepy.tech/project/douzero)
-[![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Open In Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/daochenzha/douzero-colab/blob/main/douzero-colab.ipynb)
+在快手开源的斗地主 AI [DouZero](https://github.com/kwai/DouZero) 的基础上，加了一套给 **微信里的腾讯欢乐斗地主（小游戏窗口）** 用的屏幕识别：实时读出手牌、底牌、三家出牌和剩余张数，用 DouZero 模型给出出牌建议和胜率，也可以让它自己点。
 
-[中文文档](README.zh-CN.md)
+- **识别**：截游戏窗口（被别的窗口挡住也能截），按游戏的固定布局读牌：牌面字形、数字、按钮都用模板匹配，不用通用文字识别。窗口大小不限，全屏或普通窗口都行，画面会先缩放到统一尺寸。
+- **建议**：叫地主 / 抢地主 / 加倍按牌力给建议；出牌用 DouZero 的两套模型（按胜率、按得分），列出候选出法和胜率。
+- **自动打（可选）**：叫地主、加倍、出牌、要不起都能自己点；开了「连打」还会点继续游戏、开始游戏，处理星星保护、头衔保护、赢豆暴击这几个弹窗（只点放弃或免费的选项）。豆子输光弹出补助时不点，停下等人处理。点击是直接发给游戏窗口的，不动鼠标，游戏可以在后台。
+- **界面**：网页 `http://127.0.0.1:8765`，加一个置顶悬浮窗（不抢焦点，也不会被截进画面）。
 
-DouZero is a reinforcement learning framework for [DouDizhu](https://en.wikipedia.org/wiki/Dou_dizhu) ([斗地主](https://baike.baidu.com/item/%E6%96%97%E5%9C%B0%E4%B8%BB/177997)), the most popular card game in China. It is a shedding-type game where the player’s objective is to empty one’s hand of all cards before other players. DouDizhu is a very challenging domain with competition, collaboration, imperfect information, large state space, and particularly a massive set of possible actions where the legal actions vary significantly from turn to turn. DouZero is developed by AI Platform, Kwai Inc. (快手).
+![网页界面：轮到你出牌时列出 DouZero 推荐的出法和胜率](docs/webui.jpg)
 
-*   Online Demo: [https://www.douzero.org/](https://www.douzero.org/)
-       * :loudspeaker: New Version with Bid（叫牌版本）: [https://www.douzero.org/bid](https://www.douzero.org/bid)
-*   Run the Demo Locally: [https://github.com/datamllab/rlcard-showdown](https://github.com/datamllab/rlcard-showdown)
-*   Video: [YouTube](https://youtu.be/inHIi8sej7Y)
-*   Paper: [https://arxiv.org/abs/2106.06135](https://arxiv.org/abs/2106.06135) 
-*   Related Project: [RLCard Project](https://github.com/datamllab/rlcard)
-*   Related Resources: [Awesome-Game-AI](https://github.com/datamllab/awesome-game-ai)
-*   Google Colab: [jupyter notebook](https://github.com/daochenzha/douzero-colab/blob/main/douzero-colab.ipynb)
-*   Unofficial improved versions of DouZero by the community: [[DouZero ResNet]](https://github.com/Vincentzyx/Douzero_Resnet) [[DouZero FullAuto]](https://github.com/Vincentzyx/DouZero_For_HLDDZ_FullAuto)
-*   Zhihu: [https://zhuanlan.zhihu.com/p/526723604](https://zhuanlan.zhihu.com/p/526723604)
-*   Miscellaneous Resources:
-	*   Check out our open-sourced [Large Time Series Model (LTSM)](https://github.com/daochenzha/ltsm)!
-	*   Have you heard of data-centric AI? Please check out our [data-centric AI survey](https://arxiv.org/abs/2303.10158) and [awesome data-centric AI resources](https://github.com/daochenzha/data-centric-AI)!
+*网页界面：轮到你出牌时，右边列出 DouZero 推荐的出法和胜率；下面是底牌、记牌器、三家出牌。截图里的玩家头像、昵称、豆子数已打码。*
 
-**Community:**
-*  **Slack**: Discuss in [DouZero](https://join.slack.com/t/douzero/shared_invite/zt-rg3rygcw-ouxxDk5o4O0bPZ23vpdwxA) channel.
-*  **QQ Group**: Join our QQ group to discuss. Password: douzeroqqgroup
+![识别区域：手牌每张牌的字形框、两家出牌区、底牌](docs/recognition.jpg)
 
-	*  Group 1: 819204202
-	*  Group 2: 954183174
-	*  Group 3: 834954839
-	*  Group 4: 211434658
-	*  Group 5: 189203636
+*识别区域：绿框是认出的每张手牌，蓝框和粉框是两家出牌区，最上面是游戏自带的记牌器和底牌。*
 
-**News:**
-*   Thanks for the contribution of [@Vincentzyx](https://github.com/Vincentzyx) for enabling CPU training. Now Windows users can train with CPUs.
+## 用法（Windows）
 
-<img width="500" src="https://douzero.org/public/demo.gif" alt="Demo" />
+先装好 Python（3.10 以上），在项目文件夹里运行：
 
-## Cite this Work
-If you find this project helpful in your research, please cite our paper:
-
-Zha, Daochen et al. “DouZero: Mastering DouDizhu with Self-Play Deep Reinforcement Learning.” ICML (2021).
-
-```bibtex
-@InProceedings{pmlr-v139-zha21a,
-  title = 	 {DouZero: Mastering DouDizhu with Self-Play Deep Reinforcement Learning},
-  author =       {Zha, Daochen and Xie, Jingru and Ma, Wenye and Zhang, Sheng and Lian, Xiangru and Hu, Xia and Liu, Ji},
-  booktitle = 	 {Proceedings of the 38th International Conference on Machine Learning},
-  pages = 	 {12333--12344},
-  year = 	 {2021},
-  editor = 	 {Meila, Marina and Zhang, Tong},
-  volume = 	 {139},
-  series = 	 {Proceedings of Machine Learning Research},
-  month = 	 {18--24 Jul},
-  publisher =    {PMLR},
-  pdf = 	 {http://proceedings.mlr.press/v139/zha21a/zha21a.pdf},
-  url = 	 {http://proceedings.mlr.press/v139/zha21a.html},
-  abstract = 	 {Games are abstractions of the real world, where artificial agents learn to compete and cooperate with other agents. While significant achievements have been made in various perfect- and imperfect-information games, DouDizhu (a.k.a. Fighting the Landlord), a three-player card game, is still unsolved. DouDizhu is a very challenging domain with competition, collaboration, imperfect information, large state space, and particularly a massive set of possible actions where the legal actions vary significantly from turn to turn. Unfortunately, modern reinforcement learning algorithms mainly focus on simple and small action spaces, and not surprisingly, are shown not to make satisfactory progress in DouDizhu. In this work, we propose a conceptually simple yet effective DouDizhu AI system, namely DouZero, which enhances traditional Monte-Carlo methods with deep neural networks, action encoding, and parallel actors. Starting from scratch in a single server with four GPUs, DouZero outperformed all the existing DouDizhu AI programs in days of training and was ranked the first in the Botzone leaderboard among 344 AI agents. Through building DouZero, we show that classic Monte-Carlo methods can be made to deliver strong results in a hard domain with a complex action space. The code and an online demo are released at https://github.com/kwai/DouZero with the hope that this insight could motivate future work.}
-}
+```powershell
+python -m venv .venv
+.venv\Scripts\pip install -r requirements-hlddz.txt
 ```
 
-## What Makes DouDizhu Challenging?
-In addition to the challenge of imperfect information, DouDizhu has huge state and action spaces. In particular, the action space of DouDizhu is 10^4 (see [this table](https://github.com/datamllab/rlcard#available-environments)). Unfortunately, most reinforcement learning algorithms can only handle very small action spaces. Moreover, the players in DouDizhu need to both compete and cooperate with others in a partially-observable environment with limited communication, i.e., two Peasants players will play as a team to fight against the Landlord player. Modeling both competing and cooperation is an open research challenge.
+然后双击 `启动斗地主AI.bat`，在打开的网页里点「▶️ 开始实时监控」。微信里打开欢乐斗地主，进对局就会开始读牌。自动打在网页的「🤖 自动打」按钮或悬浮窗的「🤖 自动」按钮里打开。
 
-In this work, we propose Deep Monte Carlo (DMC) algorithm with action encoding and parallel actors. This leads to a very simple yet surprisingly effective solution for DouDizhu. Please read [our paper](https://arxiv.org/abs/2106.06135) for more details.
+模型用的是 DouZero 官方放出的三套（`baselines/` 文件夹），已经带在仓库里，不用另外下载。
 
-## Installation
-The training code is designed for GPUs. Thus, you need to first install CUDA if you want to train models. You may refer to [this guide](https://docs.nvidia.com/cuda/index.html#installation-guides). For evaluation, CUDA is optional and you can use CPU for evaluation.
+## 文件
 
-First, clone the repo with (if you are in China and Github is slow, you can use the mirror in [Gitee](https://gitee.com/daochenzha/DouZero)):
-```
-git clone https://github.com/kwai/DouZero.git
-```
-Make sure you have python 3.6+ installed. Install dependencies:
-```
-cd douzero
-pip3 install -r requirements.txt
-```
-We recommend installing the stable version of DouZero with
-```
-pip3 install douzero
-```
-If you are in China and the above command is too slow, you can use the mirror provided by Tsinghua University:
-```
-pip3 install douzero -i https://pypi.tuna.tsinghua.edu.cn/simple
-```
-or install the up-to-date version (it could be not stable) with
-```
-pip3 install -e .
-```
-Note that Windows users can only use CPU as actors. See [Issues in Windows](README.md#issues-in-windows) about why GPUs are not supported. Nonetheless, Windows users can still [run the demo locally](https://github.com/datamllab/rlcard-showdown).  
+| 文件 | 作用 |
+|---|---|
+| `web_app.py`, `web_ui.html` | 本地网页服务和界面，加载 DouZero 模型 |
+| `screen_recognizer.py` | 截图 → 识别 → 对局追踪 → 建议 / 自动打 的主循环 |
+| `hlddz_capture.py` | 找游戏窗口、截图 |
+| `hlddz_vision.py`, `hlddz_glyphs.py`, `hlddz_sprites.py`, `hlddz_digits.py` | 读手牌、出牌区、底牌、剩余张数 |
+| `hlddz_tracker.py` | 记牌、判断地主和出牌顺序 |
+| `hlddz_bid.py` | 叫地主 / 加倍的牌力建议 |
+| `hlddz_buttons.py`, `hlddz_autoplay.py`, `hlddz_input.py` | 认按钮和弹窗、决定点哪里、往窗口发点击 |
+| `overlay_hud.py` | 悬浮窗 |
+| `hlddz_assets/` | 模板（牌面字形、数字、按钮），从游戏画面裁出 |
+| `docs/` | 说明里用的截图 |
+| `_dev/` | 开发工具：录像回放、模板生成、空跑测试，说明见 `_dev/README.md`（录像本身不在仓库里） |
 
-## Training
-To use GPU for training, run
-```
-python3 train.py
-```
-This will train DouZero on one GPU. To train DouZero on multiple GPUs. Use the following arguments.
-*   `--gpu_devices`: what gpu devices are visible
-*   `--num_actor_devices`: how many of the GPU deveices will be used for simulation, i.e., self-play
-*   `--num_actors`: how many actor processes will be used for each device
-*   `--training_device`: which device will be used for training DouZero
+DouZero 原有的代码没有改动，以上都是新增文件。
 
-For example, if we have 4 GPUs, where we want to use the first 3 GPUs to have 15 actors each for simulating and the 4th GPU for training, we can run the following command:
-```
-python3 train.py --gpu_devices 0,1,2,3 --num_actor_devices 3 --num_actors 15 --training_device 3
-```
-To use CPU training or simulation (Windows can only use CPU for actors), use the following arguments:
-*   `--training_device cpu`: Use CPU to train the model
-*   `--actor_device_cpu`: Use CPU as actors
+## 常见问题
 
-For example, use the following command to run everything on CPU:
-```
-python3 train.py --actor_device_cpu --training_device cpu
-```
-The following command only runs actors on CPU:
-```
-python3 train.py --actor_device_cpu
-```
-For more customized configuration of training, see the following optional arguments:
-```
---xpid XPID           Experiment id (default: douzero)
---save_interval SAVE_INTERVAL
-                      Time interval (in minutes) at which to save the model
---objective {adp,wp}  Use ADP or WP as reward (default: ADP)
---actor_device_cpu    Use CPU as actor device
---gpu_devices GPU_DEVICES
-                      Which GPUs to be used for training
---num_actor_devices NUM_ACTOR_DEVICES
-                      The number of devices used for simulation
---num_actors NUM_ACTORS
-                      The number of actors for each simulation device
---training_device TRAINING_DEVICE
-                      The index of the GPU used for training models. `cpu`
-                	  means using cpu
---load_model          Load an existing model
---disable_checkpoint  Disable saving checkpoint
---savedir SAVEDIR     Root dir where experiment data will be saved
---total_frames TOTAL_FRAMES
-                      Total environment frames to train for
---exp_epsilon EXP_EPSILON
-                      The probability for exploration
---batch_size BATCH_SIZE
-                      Learner batch size
---unroll_length UNROLL_LENGTH
-                      The unroll length (time dimension)
---num_buffers NUM_BUFFERS
-                      Number of shared-memory buffers
---num_threads NUM_THREADS
-                      Number learner threads
---max_grad_norm MAX_GRAD_NORM
-                      Max norm of gradients
---learning_rate LEARNING_RATE
-                      Learning rate
---alpha ALPHA         RMSProp smoothing constant
---momentum MOMENTUM   RMSProp momentum
---epsilon EPSILON     RMSProp epsilon
-```
+- **游戏要放在前台吗？** 不用。游戏窗口被别的窗口挡住也能识别和点击，但**不能最小化**（最小化后游戏不画画面）。
+- **页面提示"游戏窗口被别的窗口挡住，而且现在没在刷新画面"**：微信小游戏的显卡进程偶尔会重启，之后窗口一被挡住就截成空白。把游戏窗口切到前面一下就恢复。
+- **自动打时游戏窗口跳到了最前面**：游戏开成普通窗口（不是全屏）时，收到点击可能会自己跳到前台，程序点完会把焦点切回你原来的窗口。游戏开全屏没这个问题。
+- **中途开的识别，身份认错了**：点「中途接入时指定身份」那三个按钮，告诉它你是地主、地主下家还是地主上家。识别乱了可以点「重置本局」。
+- **自动打不点哪些东西**：明牌、充值、礼包、看广告的选项（包括豆子输光后的补助），以及要分享到群的「暴击领豆」。豆子不够时会停下，你自己领完补助后它接着打。
+- **端口 8765 被占了**：会自动换下一个空端口，看启动窗口里打印的地址；也可以设环境变量 `PORT` 指定。
+- **手机上能看建议吗**：能。手机和电脑连同一个 WiFi，打开启动窗口里打印的"手机/平板同WiFi打开"那个地址。
+- **QQ 版能用吗**：只在微信里的欢乐斗地主上测过。
 
-## Evaluation
-The evaluation can be performed with GPU or CPU (GPU will be much faster). Pretrained model is available at [Google Drive](https://drive.google.com/drive/folders/1NmM2cXnI5CIWHaLJeoDZMiwt6lOTV_UB?usp=sharing) or [百度网盘](https://pan.baidu.com/s/18g-JUKad6D8rmBONXUDuOQ), 提取码: 4624. Put pre-trained weights in `baselines/`. The performance is evaluated through self-play. We have provided pre-trained models and some heuristics as baselines:
-*   [random](douzero/evaluation/random_agent.py): agents that play randomly (uniformly)
-*   [rlcard](douzero/evaluation/rlcard_agent.py): the rule-based agent in [RLCard](https://github.com/datamllab/rlcard)
-*   SL (`baselines/sl/`): the pre-trained deep agents on human data
-*   DouZero-ADP (`baselines/douzero_ADP/`): the pretrained DouZero agents with Average Difference Points (ADP) as objective
-*   DouZero-WP (`baselines/douzero_WP/`): the pretrained DouZero agents with Winning Percentage (WP) as objective
+## 注意
 
-### Step 1: Generate evaluation data
-```
-python3 generate_eval_data.py
-```
-Some important hyperparameters are as follows.
-*   `--output`: where the pickled data will be saved
-*   `--num_games`: how many random games will be generated, default 10000
+自动打牌可能违反游戏的用户协议，用不用、怎么用请自己判断，后果自负。这个项目只供学习和技术交流。
 
-### Step 2: Self-Play
-```
-python3 evaluate.py
-```
-Some important hyperparameters are as follows.
-*   `--landlord`: which agent will play as Landlord, which can be random, rlcard, or the path of the pre-trained model
-*   `--landlord_up`: which agent will play as LandlordUp (the one plays before the Landlord), which can be random, rlcard, or the path of the pre-trained model
-*   `--landlord_down`: which agent will play as LandlordDown (the one plays after the Landlord), which can be random, rlcard, or the path of the pre-trained model
-*   `--eval_data`: the pickle file that contains evaluation data
-*   `--num_workers`: how many subprocesses will be used
-*   `--gpu_device`: which GPU to use. It will use CPU by default
+## 关于 DouZero
 
-For example, the following command evaluates DouZero-ADP in Landlord position against random agents
-```
-python3 evaluate.py --landlord baselines/douzero_ADP/landlord.ckpt --landlord_up random --landlord_down random
-```
-The following command evaluates DouZero-ADP in Peasants position against RLCard agents
-```
-python3 evaluate.py --landlord rlcard --landlord_up baselines/douzero_ADP/landlord_up.ckpt --landlord_down baselines/douzero_ADP/landlord_down.ckpt
-```
-By default, our model will be saved in `douzero_checkpoints/douzero` every half an hour. We provide a script to help you identify the most recent checkpoint. Run
-```
-sh get_most_recent.sh douzero_checkpoints/douzero/
-```
-The most recent model will be in `most_recent_model`.
-
-## Issues in Windows
-You may encounter `operation not supported` error if you use a Windows system to train with GPU as actors. This is because doing multiprocessing on CUDA tensors is not supported in Windows. However, our code extensively operates on the CUDA tensors since the code is optimized for GPUs. Please contact us if you find any solutions!
-
-## Core Team
-*   Algorithm: [Daochen Zha](https://github.com/daochenzha), [Jingru Xie](https://github.com/karoka), Wenye Ma, Sheng Zhang, [Xiangru Lian](https://xrlian.com/), Xia Hu, [Ji Liu](http://jiliu-ml.org/)
-*   GUI Demo: [Songyi Huang](https://github.com/hsywhu)
-*   Community contributors: [@Vincentzyx](https://github.com/Vincentzyx)
-
-## Acknowlegements
-*   The demo is largely based on [RLCard-Showdown](https://github.com/datamllab/rlcard-showdown)
-*   Code implementation is inspired by [TorchBeast](https://github.com/facebookresearch/torchbeast)
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+DouZero 是快手 AI 平台部开源的斗地主强化学习框架（ICML 2021 论文），本仓库保留了它的全部代码和 Apache-2.0 许可证（见 `LICENSE`）。模型训练、评测、论文引用等原版说明见 [README.zh-CN.md](README.zh-CN.md)，原仓库在 [kwai/DouZero](https://github.com/kwai/DouZero)。

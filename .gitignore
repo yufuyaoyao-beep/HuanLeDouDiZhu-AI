@@ -8,3 +8,14 @@ dist/
 douzero_checkpoints
 most_recent_model
 eval_data.pkl
+
+# 欢乐斗地主识别 / 自动打：本机环境和对局录像、截图不入库
+.venv/
+_backup_*/
+debug_shots/
+eval_data_*.pkl
+_dev/frames/
+_dev/clusters/
+_dev/*.npz
+_dev/*.png
+_dev/*.jpg
